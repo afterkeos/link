@@ -12,7 +12,7 @@
       --sky-top: #040508;
       --sky-mid: #0c0e14;
       --sky-horizon: #181a24;
-      --card-bg: rgba(11, 13, 19, 0.78);
+      --card-bg: rgba(11, 13, 19, 0.72);
       --card-border: rgba(255, 255, 255, 0.14);
       --text-main: #f8fafc;
     }
@@ -28,7 +28,7 @@
       min-height: 100dvh;
       font-family: 'Plus Jakarta Sans', sans-serif;
       color: var(--text-main);
-      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-horizon) 100%);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 40%, var(--sky-horizon) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -38,25 +38,48 @@
       position: relative;
     }
 
-    /* Coded Black Sand Desert Scene */
+    /* Responsive Black Sand Desert Scene (Fokus Gurun Tanpa Bulan) */
     .desert-scene {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100dvh;
       pointer-events: none;
       z-index: 0;
       overflow: hidden;
     }
 
-    .desert-moon {
+    .desert-horizon-glow {
       position: absolute;
-      top: 7%;
-      right: 14%;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #f8fafc 0%, #94a3b8 55%, rgba(148, 163, 184, 0) 72%);
-      box-shadow: 0 0 45px rgba(226, 232, 240, 0.16), 0 0 90px rgba(56, 189, 248, 0.08);
-      opacity: 0.75;
+      bottom: 28%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140vw;
+      height: 36vh;
+      background: radial-gradient(ellipse at center, rgba(148, 163, 184, 0.12) 0%, rgba(56, 189, 248, 0.04) 45%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .dunes-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 62vh;
+      min-height: 320px;
+      display: block;
+    }
+
+    /* Penyesuaian khusus layar HP / Portrait agar bukit pasir naik & proporsional */
+    @media (max-width: 640px), (orientation: portrait) {
+      .desert-horizon-glow {
+        bottom: 38%;
+        height: 40vh;
+      }
+      .dunes-svg {
+        height: 76vh;
+        min-height: 440px;
+      }
     }
 
     .sand-particles {
@@ -87,16 +110,6 @@
       }
     }
 
-    .dunes-svg {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 54vh;
-      min-height: 260px;
-      display: block;
-    }
-
     /* Main Compact Card */
     .container {
       width: 100%;
@@ -104,8 +117,8 @@
       position: relative;
       z-index: 2;
       background: var(--card-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1.5px solid var(--card-border);
       border-radius: 22px;
       padding: 14px 14px 12px;
@@ -476,42 +489,45 @@
   </style>
 </head>
 <body>
-  <!-- Procedural Black Sand Desert Background -->
+  <!-- Procedural Responsive Black Sand Desert Background -->
   <div class="desert-scene">
-    <div class="desert-moon"></div>
-    <svg class="dunes-svg" viewBox="0 0 1440 500" preserveAspectRatio="none">
+    <div class="desert-horizon-glow"></div>
+    <svg id="dunesSvg" class="dunes-svg" viewBox="0 0 1440 500" preserveAspectRatio="none">
       <defs>
         <linearGradient id="duneBack" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#222634" />
+          <stop offset="0%" stop-color="#262b3b" />
           <stop offset="100%" stop-color="#0d0f15" />
         </linearGradient>
         <linearGradient id="duneMid" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#1a1d28" />
+          <stop offset="0%" stop-color="#1d212e" />
           <stop offset="50%" stop-color="#0e1017" />
           <stop offset="100%" stop-color="#07080c" />
         </linearGradient>
         <linearGradient id="duneFront" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#141720" />
+          <stop offset="0%" stop-color="#161924" />
           <stop offset="35%" stop-color="#08090d" />
           <stop offset="100%" stop-color="#020305" />
         </linearGradient>
         <linearGradient id="crestLight" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="rgba(148,163,184,0.05)" />
-          <stop offset="50%" stop-color="rgba(226,232,240,0.28)" />
-          <stop offset="100%" stop-color="rgba(148,163,184,0.04)" />
+          <stop offset="0%" stop-color="rgba(148,163,184,0.08)" />
+          <stop offset="50%" stop-color="rgba(226,232,240,0.34)" />
+          <stop offset="100%" stop-color="rgba(148,163,184,0.08)" />
         </linearGradient>
       </defs>
 
-      <path d="M0,210 Q320,120 700,205 T1440,175 L1440,500 L0,500 Z" fill="url(#duneBack)" />
-      <path d="M0,210 Q320,120 700,205 T1440,175" fill="none" stroke="url(#crestLight)" stroke-width="1.5" />
+      <!-- Layer 1: Bukit Gurun Belakang -->
+      <path d="M0,145 Q320,45 700,140 T1440,105 L1440,500 L0,500 Z" fill="url(#duneBack)" />
+      <path d="M0,145 Q320,45 700,140 T1440,105" fill="none" stroke="url(#crestLight)" stroke-width="2" />
 
-      <path d="M0,275 Q410,185 840,285 T1440,245 L1440,500 L0,500 Z" fill="url(#duneMid)" />
-      <path d="M0,275 Q410,185 840,285 T1440,245" fill="none" stroke="url(#crestLight)" stroke-width="2" />
+      <!-- Layer 2: Bukit Gurun Tengah -->
+      <path d="M0,225 Q410,125 840,235 T1440,190 L1440,500 L0,500 Z" fill="url(#duneMid)" />
+      <path d="M0,225 Q410,125 840,235 T1440,190" fill="none" stroke="url(#crestLight)" stroke-width="2.4" />
 
-      <path d="M0,340 Q360,415 790,320 T1440,360 L1440,500 L0,500 Z" fill="url(#duneFront)" />
-      <path d="M0,340 Q360,415 790,320 T1440,360" fill="none" stroke="url(#crestLight)" stroke-width="2.2" />
-      <path d="M120,415 Q420,445 760,395" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1.5" />
-      <path d="M620,450 Q980,410 1340,440" fill="none" stroke="rgba(148,163,184,0.07)" stroke-width="1.5" />
+      <!-- Layer 3: Bukit Gurun Depan + Tekstur Riak Pasir -->
+      <path d="M0,305 Q360,390 790,285 T1440,330 L1440,500 L0,500 Z" fill="url(#duneFront)" />
+      <path d="M0,305 Q360,390 790,285 T1440,330" fill="none" stroke="url(#crestLight)" stroke-width="2.6" />
+      <path d="M90,390 Q420,430 780,370" fill="none" stroke="rgba(148,163,184,0.11)" stroke-width="1.8" />
+      <path d="M580,440 Q980,395 1360,430" fill="none" stroke="rgba(148,163,184,0.09)" stroke-width="1.8" />
     </svg>
   </div>
   <div class="sand-particles" id="sandParticles"></div>
@@ -591,7 +607,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="3"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         </button>
       </div>
+    </div>
 
+    <!-- Socials & Direct Contact -->
+    <div class="section-label">Socials & Contact</div>
+    <div class="links-list">
       <div class="rbx-btn-group">
         <a class="rbx-btn btn-discord" href="https://discord.gg/nvye84HrV" target="_blank" rel="noopener noreferrer">
           <div class="rbx-icon">
@@ -606,11 +626,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="3"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         </button>
       </div>
-    </div>
 
-    <!-- Socials & Direct Contact -->
-    <div class="section-label">Socials & Contact</div>
-    <div class="links-list">
       <div class="rbx-btn-group">
         <a class="rbx-btn btn-whatsapp" href="https://wa.me/qr/VD5THL4KM6HEF1?s=p" target="_blank" rel="noopener noreferrer">
           <div class="rbx-icon">
@@ -665,6 +681,18 @@
   <div class="toast" id="toast">Link disalin!</div>
 
   <script>
+    const dunesSvg = document.getElementById('dunesSvg');
+    function updateDesertFraming() {
+      const isPortrait = window.innerHeight > window.innerWidth;
+      if (isPortrait) {
+        dunesSvg.setAttribute('viewBox', '260 0 920 500');
+      } else {
+        dunesSvg.setAttribute('viewBox', '0 0 1440 500');
+      }
+    }
+    updateDesertFraming();
+    window.addEventListener('resize', updateDesertFraming);
+
     const sandContainer = document.getElementById('sandParticles');
     for (let i = 0; i < 24; i++) {
       const grain = document.createElement('span');
