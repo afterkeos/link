@@ -200,6 +200,7 @@
 
     .profile-info {
       text-align: left;
+      flex: 1;
       min-width: 0;
     }
 
@@ -220,6 +221,80 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    /* Music Toggle Button (Roblox 3D Tactile Mini Button) */
+    .music-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #1b2232 0%, #111622 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.38);
+      color: #cbd5e1;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow:
+        0 3px 0 #05070a,
+        0 5px 10px rgba(0, 0, 0, 0.4),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.08s ease, box-shadow 0.14s ease, border-color 0.14s ease, color 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .music-toggle:hover {
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .music-toggle:active {
+      transform: translateY(2.5px);
+      box-shadow: 0 0.5px 0 #05070a;
+    }
+
+    .music-toggle.is-playing {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      box-shadow:
+        0 3px 0 #082f49,
+        0 0 14px rgba(56, 189, 248, 0.45),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+      width: 11px;
+    }
+
+    .eq-bars span {
+      display: block;
+      width: 2.5px;
+      height: 4px;
+      background: currentColor;
+      border-radius: 1px;
+      transition: height 0.15s ease;
+    }
+
+    .music-toggle.is-playing .eq-bars span:nth-child(1) {
+      animation: eqBounce 0.65s ease-in-out infinite alternate;
+    }
+    .music-toggle.is-playing .eq-bars span:nth-child(2) {
+      animation: eqBounce 0.45s ease-in-out infinite alternate 0.15s;
+    }
+    .music-toggle.is-playing .eq-bars span:nth-child(3) {
+      animation: eqBounce 0.55s ease-in-out infinite alternate 0.3s;
+    }
+
+    @keyframes eqBounce {
+      0% { height: 3px; }
+      100% { height: 11px; }
     }
 
     /* Compact Section Divider */
@@ -511,6 +586,9 @@
   </style>
 </head>
 <body>
+  <!-- Background Music -->
+  <audio id="bgMusic" src="m.mp3" loop preload="auto"></audio>
+
   <!-- Procedural Responsive Black Sand Desert Background -->
   <div class="desert-scene">
     <div class="desert-horizon-glow"></div>
@@ -573,6 +651,12 @@
         <h1 class="brand-title">Afterchaotic</h1>
         <p class="brand-sub">Fisch Community • Verified Joki • Socials</p>
       </div>
+      <button type="button" class="music-toggle" id="musicToggle" onclick="toggleMusic(event)" title="Putar / Hentikan Musik">
+        <span class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span id="musicLabel">BGM</span>
+      </button>
     </header>
 
     <!-- Official Service -->
@@ -705,7 +789,7 @@
           </div>
           <div class="rbx-text">
             <span class="rbx-title">Customer Testimony</span>
-            <span class="rbx-desc">Bukti transaksi & ulasan pelanggan joki</span>
+            <span class="rbx-desc">Bukti transaksi & ulasan pelanggan</span>
           </div>
         </a>
         <button class="rbx-copy" style="--btn-glow: #fbbf24;" onclick="copyLink(this, 'https://www.facebook.com/share/p/1AXFd1HyGG/?mibextid=wwXIfr', 'Testimony')" title="Salin Link">
@@ -774,6 +858,57 @@
         }, 2000);
       });
     }
+
+    // Background Music Controller
+    const bgMusic = document.getElementById('bgMusic');
+    const musicToggle = document.getElementById('musicToggle');
+    const musicLabel = document.getElementById('musicLabel');
+    bgMusic.volume = 0.45;
+    let userPaused = false;
+
+    function updateMusicUI(isPlaying) {
+      if (isPlaying) {
+        musicToggle.classList.add('is-playing');
+        musicLabel.textContent = 'ON';
+      } else {
+        musicToggle.classList.remove('is-playing');
+        musicLabel.textContent = 'OFF';
+      }
+    }
+
+    function tryAutoPlay() {
+      if (userPaused || !bgMusic.paused) return;
+      bgMusic.play().then(() => {
+        updateMusicUI(true);
+        removeAutoPlayListeners();
+      }).catch(() => {
+        updateMusicUI(false);
+      });
+    }
+
+    function removeAutoPlayListeners() {
+      document.removeEventListener('pointerdown', tryAutoPlay);
+      document.removeEventListener('keydown', tryAutoPlay);
+    }
+
+    function toggleMusic(e) {
+      e.stopPropagation();
+      if (bgMusic.paused) {
+        userPaused = false;
+        bgMusic.play().then(() => {
+          updateMusicUI(true);
+          removeAutoPlayListeners();
+        });
+      } else {
+        userPaused = true;
+        bgMusic.pause();
+        updateMusicUI(false);
+      }
+    }
+
+    tryAutoPlay();
+    document.addEventListener('pointerdown', tryAutoPlay);
+    document.addEventListener('keydown', tryAutoPlay);
   </script>
 </body>
 </html>
